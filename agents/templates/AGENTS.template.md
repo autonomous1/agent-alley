@@ -10,8 +10,9 @@ resolve to the pinned version.
 
 **Roles:** the role briefs are `agents/coder-role.md`, `agents/designer-role.md`,
 `agents/researcher-role.md`, `agents/model-developer-role.md` and — when the repo
-runs a live lane — `agents/bot-developer-role.md`; this file is the repo-wide rule
-set common to all of them.
+runs a live lane — `agents/bot-developer-role.md` (the live lane; may edit the
+package's data files as data — validate and restore, the operator commits); this
+file is the repo-wide rule set common to all of them.
 
 ## Repo profile
 
@@ -45,7 +46,8 @@ or path changes in one place.
 3. The KB sections named in the task's **Knowledge base** slot (only those
    sections; the KB is the map, not a field dump). Query them:
    `{{model_cli}} query section <layer> <§N>`. If the slot is missing or names no
-   section, stop.
+   section, use the repo's entry map (`agents/KB-INDEX.md`) when it has one;
+   otherwise stop.
 4. The task's **Files table** paths (and only the line ranges / symbols it names).
 5. **Symbol lookup:** `{{model_cli}} query symbol <exact name>`, then open the
    source file it names. Never read `agents/codemap.md`.
@@ -80,6 +82,8 @@ for one entry, not the document.
 - **Module:** `query file <path>` → imports, packages, used-by, and the symbol list.
 - **KB section:** `query section <layer|file> <§N>` → exactly that section
   (`entity <Name>` stitches the state-model entity row).
+- **Entry map:** when `agents/KB-INDEX.md` exists, it links every KB half and view
+  with its budget; start there when no section is named.
 - **Discovery** (no task, no Files table): the first search is `find <text>`
   (unknown name) or `query symbol <name>` (known name); open the file the query
   names. `rg` follows and is scoped to that file or directory; it is right for

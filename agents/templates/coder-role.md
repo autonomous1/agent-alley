@@ -25,8 +25,10 @@ test, there is nothing to port — it is a production fix, and the task must say
 **The prototype is a package fork.** When the task cites a `proto/` diff, the
 migration is that diff, file by file: apply each hunk to the source tree (or
 re-derive it with the same order and constants) and keep the migration map per
-file. The parity run is the runner's source-tree mode — nothing in the probe is
-rewired — and `proto/` is deleted once the port lands. Enumerate its ordered operations, constants, thresholds and guards,
+file. You migrate and **stop**: the source tree is your only write surface in this
+task — do not edit, delete or re-sync the fork, the probe, the tree hook or the tree
+flag. The operator commits the fork before your task and copies the source tree back
+over it after; the fork is never yours to retire. Enumerate its ordered operations, constants, thresholds and guards,
 and keep a mapping in the report (driver step → source function). A step you drop, a
 constant you change, or an order you swap is a divergence: justify it in the report
 or keep the driver's shape. Unit tests mirror the driver; a live run against the
@@ -230,6 +232,12 @@ only when, after checking source:
 - a cited measurement or fail-first needs a change that is not in `HEAD` and is not
   named in the Base tree — you cannot reproduce the number the task was written
   against;
+- the diff you capture does not match the diff the task cites as the spec, or the fork
+  is dirty — the operator has not published it; HALT rather than porting a moving
+  spec;
+- the task asks you to delete the fork, the tree hook, retire the tree flag, or
+  otherwise touch anything under the package outside the source tree — the source tree
+  is your only write surface, and the operator owns the fork and the re-sync;
 - a sibling repo/path is required but not named by the task.
 
 A stale codemap entry, a shifted line number, or a missing generated artifact is

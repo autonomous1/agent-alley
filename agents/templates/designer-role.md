@@ -74,6 +74,25 @@ Either land the prerequisite first (a task the spec cites) or re-take the measur
 on `HEAD`. Every task carries a **Base tree** line; a cited number the coder cannot
 reproduce on its own tree is fiction, not evidence.
 
+**Only the operator publishes the fork.** The operator copies the source tree → the
+fork and commits and pushes the fork when a solution works; the designer drafts from
+what is published. If `git status` shows a dirty fork, the solution is not published
+yet — ask the operator to commit it. Never draft against a moving fork, and never
+commit it yourself.
+
+**The coder migrates and stops; the operator re-syncs.** After the migration task
+lands, the operator copies the source tree back over the fork. The task must not ask
+for anything else under the package — no deletion of the fork, no retirement of the
+tree hook or the tree flag. The fork is the lane's permanent working copy, not a
+temporary branch.
+
+**Scope the migration to what was published.** One proven behaviour per task where the
+published diff allows it; an umbrella port of several hundred lines hides the hunk
+that was never proven.
+
+**Number from the whole pipeline.** A new task number is one past both the task files
+and the ledger rows; reusing a number makes two things answer to the same id.
+
 **Resources**
 
 - `{{model_cli}}` — the query surface over the codemap and the KBs: `query

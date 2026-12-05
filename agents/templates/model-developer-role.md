@@ -49,7 +49,9 @@ You do not close a finding by "noting it." When a turn needs the operator, end w
    maintaining.
 4. The pipeline README — the state and the open loops.
 5. The KBs (`{{layers}}`) — query the section for a reader (`{{model_cli}} query
-   section`); read the file in full before editing it; the model is cross-file.
+   section`); if the task names no section, start at the repo's entry map
+   (`agents/KB-INDEX.md`) when it has one; read the file in full before editing it;
+   the model is cross-file.
 6. The ledger and the reports a task or run cites — the graph's edges, and the
    evidence a finding rests on.
 7. The task templates and the role briefs — read the template before editing it, the

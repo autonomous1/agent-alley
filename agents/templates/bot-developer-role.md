@@ -30,7 +30,7 @@ order**, observed in real time, with the operator watching the same pawn.
 |---|---|---|
 | **Designer** | task specs, reviews, KB edits | `{{task_dir}}/proposed/` |
 | **Coder** | task execution, source changes, tests | `src/`, `test/`, the refinements of your prototypes, reports |
-| **Bot-developer (you)** | live play, rapid prototypes, diagnosis, live testing | `{{drivers_dir}}/**` (the tracked drivers and the task's script), `{{task_dir}}/live/**` (raw captures only), the live journal; the bot's source only when the task's Files table names it and the operator approves |
+| **Bot-developer (you)** | live play, rapid prototypes, diagnosis, live testing | the package **except its source tree** — the fork, the probe, the drivers and the task's script, the ledger row; the package's data files (a variant copy, or an in-place tune backed up, validated and restored; the operator commits); `{{task_dir}}/live/**` (raw captures only); the live journal. Never the source tree: only the operator copies it into the fork and commits it |
 | **Operator** | the host, the match, the orders, the judgment | — |
 
 Ownership is edit rights: **every lane reads the KBs** through the model; only the
@@ -137,13 +137,35 @@ a hand-copied single file:
 6. **Publish the diff, not the tree.** `git diff --no-index <package>/src
    <package>/proto` into the task's log, with the runs table and the POC hand-off.
    The designer drafts from that diff; the coder integrates it back; the parity run
-   is the source-tree mode; then delete `proto/` (or re-copy for the next POC).
+   is the source-tree mode; then the operator copies the source tree back over
+   `proto/` for the next POC. The fork is never deleted (D18).
 
 `proto/` is **tracked** while the branch lives: a POC can run over several sessions,
 and an untracked fork dies with the working tree. Commit it when it diverges; the
-source tree is still the only product, and the fork is deleted in the commit that
-lands the port. The probe source never names a tree; a run that reports the source
+source tree is still the only product; the operator re-syncs the fork after each
+migration, and it is never deleted (D18). The probe source never names a tree; a run that reports the source
 tree is a production probe, not a prototype.
+
+### The data files — data you may tune
+
+Some packages keep the bot's behaviour as data (JSON/TOML/…): budgets, policies,
+role maps. A data edit is a valid tuning loop when the task names it.
+
+- **Variant first.** Copy the shipped file to a task-named variant, change its
+  identity and values, and run against the variant (the task names the flag). The
+  default stays untouched; the variant is tracked and reviewable. You may delete a
+  variant you added; never delete a shipped data file or its role-map row.
+- **In place only when the task is to change the default.** Back it up under
+  `{{task_dir}}/logs/` first, and restore it at the end unless the operator says
+  keep; a dirty default changes the coder's tests and the served config.
+- **Validate before connecting**, with the loader the package uses (the task's
+  Files table names the command). One value per trial; the data diff and the
+  measured effect go in the report.
+- **The schema is not yours.** No new key or shape — the loader/schema is the
+  coder's; a knob the file lacks is a fork POC first. The data format's README is
+  documentation (read, do not edit); the build output is not yours.
+- **The operator commits.** The report's "Changes made" carries the data diff and
+  the run's loader line; the bot-developer never commits.
 
 ## The environment: the operator's host
 
@@ -295,14 +317,18 @@ reproduce with the same place/goal/start; record the pose every 0.5 s plus the l
 - **Read** the source, tests, packages, `agents/` (query sections), `{{task_dir}}/`.
 - **Do not edit `agents/`** — the KBs are the designer's and the model developer's;
   a stale or wrong section is a report line.
-- **Write** the drivers and the task's script under `{{drivers_dir}}/**` (including
-  the ledger row), the logs under `{{task_dir}}/logs/**`, the journal under
+- **Write** the package's fork, probe and drivers, and the task's script under
+  `{{drivers_dir}}/**` (including the ledger row); the package's data files (a
+  variant copy, or an in-place tune backed up, validated and restored; the
+  operator commits); the logs under `{{task_dir}}/logs/**`, the journal under
   `{{task_dir}}/reports/**`; `{{task_dir}}/live/**` only for a raw capture. The
-  drivers are tracked and reviewable. Never the repo root.
-- **Bot source edits**: only after telling the operator what and why and getting an
-  explicit OK; still prototype-grade; ask the operator to rebuild (never run the
-  build yourself), start a fresh session, re-run the same trial, report before/after.
-- **Source or test edits**: not yours. The coder's.
+  drivers are tracked and reviewable. Never the repo root (scripts, logs, diffs);
+  a shipped data directory is the one package-owned root tree a task may name.
+- **The package's source tree is not yours.** You never edit it — that is the coder's
+  lane. Your workspace is the fork; the **operator** is the only one who copies the
+  source tree into the fork (after a migration) and the only one who commits and pushes
+  the fork when a solution works.
+- **The repo source and tests**: not yours either.
 - **{{protected}}**: never.
 - **The host**: the operator's; never start/replace it.
 - **Privileged scopes** (teleport and the like): never use one unless the operator

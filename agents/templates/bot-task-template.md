@@ -23,6 +23,10 @@ full-server rejection and the stale-pawn confusion.
 > evidence is the runs table and the POC package (script/diff + migration analysis),
 > not a unit test. Do not put the source tree or the test suite in this task's Files
 > table; the coder's task is drafted from the POC only after it wins.
+> `<the package's data file>` is the one product-side file a run may edit — as data
+> (the values), never code: prefer a variant run against the task's flag, validate it
+> before the run, and restore an in-place edit unless the operator keeps it (the
+> brief's data rules).
 >
 > **This is a run/prototype, not a code change.** The bot-developer measures,
 > diagnoses, and recommends; the coder implements.
@@ -110,6 +114,7 @@ restarts; the long-running soak.>
 | <the bot session/CLI file> | {{repo}} | Read-only. The commands and the log fields. |
 | <the host/arena file> | {{repo}} | Read-only. The accept path, the seat rule. |
 | `{{drivers_dir}}/<name>.<ext>` | {{repo}} | **New.** The run's script (tracked, reviewable). |
+| `<the package's data file>` | {{repo}} | **Edit / New** — only when the run tunes the data; values only (no new keys), validated before the run, restored unless the operator keeps it. |
 | `{{task_dir}}/logs/<NN>-*` | {{repo}} | **New.** The raw evidence. |
 | `{{task_dir}}/reports/<NN>-<slug>.md` | {{repo}} | **New.** The report. |
 
