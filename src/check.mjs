@@ -9,6 +9,7 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "./lib/config.mjs";
+import { computeCoverage, healthLine } from "./model/coverage.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const lintDir = path.join(here, "lints");
@@ -54,6 +55,13 @@ export async function main(root = process.env.MODEV_ROOT ?? process.cwd()) {
       console.log(`  ${finding.file}:${finding.line}  ${finding.message}`);
     }
     if (findings.length > 0) failed += 1;
+  }
+
+  try {
+    const coverage = computeCoverage(root, config);
+    if (coverage) console.log(`\n${healthLine(coverage)}`);
+  } catch {
+    // The health line is informational; the lints own the exit code.
   }
 
   if (failed > 0) {

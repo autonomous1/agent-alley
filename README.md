@@ -19,13 +19,15 @@ the knowledge-base skeleton.
 
 > **Status: pre-release.** The extraction from its host repo is in progress.
 >
-> **Working today:** the codemap generator, the `modev` CLI (`query`, `find`,
-> `drift`, `stats`, `config`, `check`), the three lints plus their self-check,
-> `modev.config.json`, and the role/task/KB templates.
+> **Working today:** the codemap generator; the `modev` CLI (`query`, `trace`,
+> `relation`, `summary`, `coverage`, `generate`, `find`, `drift`, `stats`,
+> `config`, `check`); the model pipeline (schema, generated tables/matrix/graph,
+> coverage ratchet and the health line); thirteen lints plus their self-check;
+> `modev.config.json`; and the role/task/KB templates.
 >
-> **Planned:** `modev init` (write the config and `AGENTS.md`, copy the templates),
-> `modev kb scaffold` (derive a layer's KB from the codemap), the no-line and
-> identifier gates as lints, and adoption by host repos.
+> **Planned:** `modev init` (write the config and `AGENTS.md`, copy the templates
+> and the model-data skeleton), `modev kb scaffold` (derive a layer's KB from the
+> codemap), the no-line and identifier gates as lints, and adoption by host repos.
 >
 > Until `init` lands, copy the files under `agents/templates/` into a repo's
 > `agents/` by hand and replace the placeholders.
@@ -54,6 +56,11 @@ npx modev query symbol loadConfig    # exact symbol: file:line, signature, tags,
 npx modev query file src/lib/config.mjs
 npx modev query section shared 13    # one bounded KB section
 npx modev query entity Pawn          # the stitched entity row
+npx modev query relation KB-host-12-1 # one row's typed edges
+npx modev query summary host 13      # the generated section summary
+npx modev trace KB-host-12-1         # the row + its codemap join
+npx modev coverage                   # the KB health line; --write re-baselines
+npx modev generate --write           # render the model tables, matrix and graph
 npx modev find config                # substring entry point (symbol names and titles)
 npx modev drift                      # KB refs that name a file or symbol that is gone
 npx modev stats                      # the query log, by session and command
@@ -64,7 +71,8 @@ once the package is installed as a dependency.
 
 `query` is exact: a miss prints nothing and exits 1. `find` is the only substring
 entry point. Options: `--root <dir>` (default `MODEV_ROOT`, else the cwd), `--json`,
-`--session <id>`, `--limit <n>`. Environment: `MODEV_ROOT`, `MODEV_CONFIG` (an
+`--session <id>`, `--limit <n>`, `--type <t>`/`--depth <n>` for a relation,
+`--write` for `coverage`/`generate`. Environment: `MODEV_ROOT`, `MODEV_CONFIG` (an
 explicit config path), `MODEV_CACHE` (the query log), `MODEV_SESSION`.
 
 Exit codes: `0` found or clean, `1` no result or findings, `2` usage or invalid
@@ -86,7 +94,17 @@ Each repo declares its shape once, in `modev.config.json` at the root (or the fi
   "codemap": { "roots": ["src"], "out": "agents/codemap.md" },
   "entities": { "layer": "shared", "section": "13.6" },
   "scopes": "test/scopes.json",
-  "cache": ".modev"
+  "cache": ".modev",
+  "model": {
+    "dataDir": "agents/model",
+    "matrix": "agents/KB-TRACE.md",
+    "graph": "agents/KB-GRAPH.json",
+    "index": "agents/KB-INDEX.md",
+    "baseline": "agents/model/coverage-baseline.json",
+    "views": [],
+    "roots": {},
+    "files": {}
+  }
 }
 ```
 
@@ -102,9 +120,46 @@ Each repo declares its shape once, in `modev.config.json` at the root (or the fi
 - `scopes` — the `always`-gate manifest the count lint reads; a missing file makes
   that lint a no-op.
 - `cache` — where the query log lives (`MODEV_CACHE` overrides).
+- `model` — the model pipeline. `dataDir` holds one `<layer>-model.yaml` per layer
+  (repo content; a layer with no YAML is simply absent); `files` overrides a
+  layer's Markdown target (default `agents/<layer>-model.md`); `matrix`, `graph`
+  and `index` are the generated/entry-map paths; `baseline` is the coverage
+  ratchet; `views` are the hand-written cross-layer files; `roots` maps a layer to
+  its source root for coverage (empty means coverage is off). The row schema is the
+  package's.
 
 A present config is strict: an unknown key or a wrong type is an error, so a typo
 cannot silently weaken a gate. `npx modev config` prints the resolved shape.
+
+## The model pipeline (K2–K5)
+
+A repo may keep its reference rows as data: `agents/model/<layer>-model.yaml`,
+validated by the package's schema and rendered into the marked
+`<!-- generated: layer.§ -->` blocks of `agents/<layer>-model.md`. Every row carries
+a stable `KB-<layer>-<§>-<n>` id and the four trace links — `test`, `tag`,
+`decision`, `verified`. `modev generate --write` writes the tables, the trace
+matrix `agents/KB-TRACE.md` and the typed graph `agents/KB-GRAPH.json`; `modev
+check` fails a stale table/matrix/graph or a broken link.
+
+The model lints (in addition to the three KB lints):
+
+| id | Fails when |
+|---|---|
+| `kb-schema` | a row does not match the schema, or its id names the wrong section |
+| `kb-trace` | a test file/name, `D#`, `@invariant` tag or deferral does not resolve |
+| `kb-generated` | a generated model table differs from its YAML |
+| `kb-matrix` | the trace matrix is stale |
+| `kb-graph` | the typed graph is stale |
+| `kb-cross-layer` | an X row has no relation into another layer |
+| `kb-index` | the entry map misses a file, a budget is wrong, or a recipe names no section |
+| `kb-coverage` | a new uncovered export is outside the ratchet baseline |
+| `kb-stale` | a row's `verified` date is older than 120 days |
+| `kb-symbols` | an invariant row's symbol/file does not resolve |
+
+`modev coverage [--write]` prints the one-line health line (coverage, tag gaps,
+stale rows, the worst budget, the near-cap count); `check` prints it after the
+lints. `--write` is the deliberate re-baseline; the lint itself never writes. The
+tag coverage is reported, not gated.
 
 ## Templates
 
@@ -130,7 +185,7 @@ KB skeleton whose numbering moved between halves.
 
 ```sh
 npm install
-npm run verify     # check + self-check + the test suite
+npm run verify     # 13 lints + 15 self-check fixtures + 44 tests
 npm run codemap    # writes agents/codemap.md (generated, gitignored)
 ```
 
@@ -139,11 +194,14 @@ Layout:
 - `src/cli.mjs` — the `modev` command line.
 - `src/check.mjs` — the lint runner behind `modev check` / `npm run check`.
 - `src/self-check.mjs` — one deliberately broken fixture per lint.
-- `src/lints/` — the model gates (KB length, section refs, count claims).
+- `src/lints/` — the model gates (13: KB length/refs/counts, the row schema/trace,
+  generated tables/matrix/graph, cross-layer, index, coverage, stale, symbols).
+- `src/model/` — the model schema, loader, generator, checks, coverage and index checks.
 - `src/lib/` — config, the codemap and KB parsers, the query layer.
 - `src/codemap.ts` — the generator.
 - `agents/templates/` — the role, task and KB templates.
-- `test/` — the suite: CLI contract, config, templates.
+- `test/` — the suite: CLI contract, config, templates, and the model fixture
+  (schema, trace, generated artifacts, graph, index, ratchet, stale/symbols).
 
 ## License
 

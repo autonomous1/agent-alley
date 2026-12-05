@@ -84,6 +84,13 @@ for one entry, not the document.
   (`entity <Name>` stitches the state-model entity row).
 - **Entry map:** when `agents/KB-INDEX.md` exists, it links every KB half and view
   with its budget; start there when no section is named.
+- **Graph:** `query relation <ID|layer:§>` prints a row's typed edges; `query
+  summary <layer> <§N>` prints the generated section summary.
+- **Coverage/health:** `coverage` prints the KB health line; `check` prints it after
+  the lints.
+- **Model data:** after editing `agents/model/<layer>-model.yaml`, run
+  `{{model_cli}} generate --write` — the tables, matrix and graph are generated,
+  never hand-edited.
 - **Discovery** (no task, no Files table): the first search is `find <text>`
   (unknown name) or `query symbol <name>` (known name); open the file the query
   names. `rg` follows and is scoped to that file or directory; it is right for

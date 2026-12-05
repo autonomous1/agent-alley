@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "verifiedAt": "2026-12-05",
+  "layers": {
+    "host": {
+      "exports": 1,
+      "covered": 1,
+      "uncovered": []
+    },
+    "shared": {
+      "exports": 1,
+      "covered": 1,
+      "uncovered": []
+    }
+  },
+  "tags": {
+    "total": 2,
+    "covered": 2,
+    "taggedRows": 2,
+    "uncovered": []
+  }
+}

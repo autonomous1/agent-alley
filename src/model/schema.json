@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://conveyor-engine-arena/agents/model/schema.json",
+  "title": "The model rows \u2014 reference data with a stable id and trace links",
+  "description": "The machine-readable core of a layer's model half: state rows, invariants, test pins, entities and their relations. Every row carries a stable id and the four trace links (test, tag, decision, verified). The Markdown tables in agents/<layer>-model.md are generated from this shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "layer",
+    "sections"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "layer": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$"
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^KB-([a-z][a-z0-9]*)-[0-9]+(\\.[0-9]+)?(-[a-z]+)?-[0-9]+$",
+      "description": "KB-<layer>-<\u00a7>-<n>, stable for the life of the row."
+    },
+    "traceTest": {
+      "type": "string",
+      "pattern": "^(\u2014|land(s)? [A-Za-z0-9-]+|test/[A-Za-z0-9._/-]+\\.test\\.ts(::[A-Za-z0-9_]+)?(, test/[A-Za-z0-9._/-]+\\.test\\.ts(::[A-Za-z0-9_]+)?)*)$",
+      "description": "The test pin (`test/<file>::<name>`; entity rows may list several comma-separated), a `lands <task>` deferral, or `\u2014`."
+    },
+    "traceTag": {
+      "enum": [
+        "@invariant",
+        "\u2014"
+      ],
+      "description": "Whether the row's code symbol carries @invariant."
+    },
+    "traceDecision": {
+      "type": "string",
+      "pattern": "^(\u2014|D[0-9]+)$",
+      "description": "The D# that governs the row, or `\u2014`."
+    },
+    "traceVerified": {
+      "type": "string",
+      "pattern": "^(\u2014|[0-9]{4}-[0-9]{2}-[0-9]{2} @ [0-9a-f]{7,40})$",
+      "description": "The date and commit the row was last read against (D24 form), or `\u2014`."
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "target"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "owns",
+            "produces",
+            "consumes",
+            "predicts",
+            "guards"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^(?:[a-z][a-z0-9]*:[0-9]+(\\.[0-9]+)?|KB-[a-z][a-z0-9]*-[0-9]+(\\.[0-9]+)?(-[a-z]+)?-[0-9]+)$",
+          "description": "A section pointer (layer:\u00a7) or a row ID (KB-\u2026)."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One clause: why the edge exists (the counterpart's role)."
+        }
+      }
+    },
+    "stateRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "class",
+        "state",
+        "owner",
+        "element",
+        "keyValue",
+        "writer",
+        "lifetime",
+        "test",
+        "tag",
+        "decision",
+        "verified"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "class": {
+          "enum": [
+            "S",
+            "B",
+            "X"
+          ],
+          "description": "S structural, B behavioural, X cross-boundary."
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The container/owner and its symbol."
+        },
+        "element": {
+          "type": "string",
+          "minLength": 1
+        },
+        "keyValue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "writer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lifetime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test": {
+          "$ref": "#/$defs/traceTest"
+        },
+        "tag": {
+          "$ref": "#/$defs/traceTag"
+        },
+        "decision": {
+          "$ref": "#/$defs/traceDecision"
+        },
+        "verified": {
+          "$ref": "#/$defs/traceVerified"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relation"
+          }
+        }
+      }
+    },
+    "entityRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entity",
+        "factory",
+        "hostContainer",
+        "clientCopy",
+        "test",
+        "tag",
+        "decision",
+        "verified"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "entity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "factory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hostContainer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clientCopy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test": {
+          "$ref": "#/$defs/traceTest"
+        },
+        "tag": {
+          "$ref": "#/$defs/traceTag"
+        },
+        "decision": {
+          "$ref": "#/$defs/traceDecision"
+        },
+        "verified": {
+          "$ref": "#/$defs/traceVerified"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relation"
+          }
+        }
+      }
+    },
+    "invariantRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "symbol",
+        "statement",
+        "file",
+        "test",
+        "tag",
+        "decision",
+        "verified"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test": {
+          "$ref": "#/$defs/traceTest"
+        },
+        "tag": {
+          "$ref": "#/$defs/traceTag"
+        },
+        "decision": {
+          "$ref": "#/$defs/traceDecision"
+        },
+        "verified": {
+          "$ref": "#/$defs/traceVerified"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relation"
+          }
+        }
+      }
+    },
+    "testPinRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "convention",
+        "pinned",
+        "test",
+        "tag",
+        "decision",
+        "verified"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "convention": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pinned": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test": {
+          "$ref": "#/$defs/traceTest"
+        },
+        "tag": {
+          "$ref": "#/$defs/traceTag"
+        },
+        "decision": {
+          "$ref": "#/$defs/traceDecision"
+        },
+        "verified": {
+          "$ref": "#/$defs/traceVerified"
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "title",
+        "kind",
+        "rows"
+      ],
+      "properties": {
+        "n": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?(\\.pins)?$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "state",
+            "entity",
+            "invariant",
+            "test_pin"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "state"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/stateRow"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "entity"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/entityRow"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "invariant"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/invariantRow"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "test_pin"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/testPinRow"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "KB-host-11-1",
+      "layer": "host",
+      "section": "11",
+      "kind": "invariant",
+      "symbol": "Alpha",
+      "class": null,
+      "file": "x.ts"
+    },
+    {
+      "id": "KB-host-13.1-1",
+      "layer": "host",
+      "section": "13.1",
+      "kind": "state",
+      "symbol": "cross row",
+      "class": "X",
+      "file": null
+    },
+    {
+      "id": "KB-shared-11-1",
+      "layer": "shared",
+      "section": "11",
+      "kind": "invariant",
+      "symbol": "Beta",
+      "class": null,
+      "file": "y.ts"
+    },
+    {
+      "id": "KB-shared-13.1-1",
+      "layer": "shared",
+      "section": "13.1",
+      "kind": "state",
+      "symbol": "container",
+      "class": "S",
+      "file": null
+    }
+  ],
+  "sections": [
+    {
+      "layer": "host",
+      "n": "11",
+      "title": "Invariant index",
+      "owns": "fixture host invariants.",
+      "counts": {
+        "S": 0,
+        "B": 0,
+        "X": 0
+      },
+      "invariants": [
+        "KB-host-11-1"
+      ],
+      "edges": 0
+    },
+    {
+      "layer": "host",
+      "n": "13.1",
+      "title": "Cross",
+      "owns": "fixture host state.",
+      "counts": {
+        "S": 0,
+        "B": 0,
+        "X": 1
+      },
+      "invariants": [],
+      "edges": 1
+    },
+    {
+      "layer": "shared",
+      "n": "11",
+      "title": "Invariant index",
+      "owns": "fixture shared invariants.",
+      "counts": {
+        "S": 0,
+        "B": 0,
+        "X": 0
+      },
+      "invariants": [
+        "KB-shared-11-1"
+      ],
+      "edges": 0
+    },
+    {
+      "layer": "shared",
+      "n": "13.1",
+      "title": "Containers",
+      "owns": "fixture shared state.",
+      "counts": {
+        "S": 1,
+        "B": 0,
+        "X": 0
+      },
+      "invariants": [],
+      "edges": 0
+    }
+  ],
+  "edges": [
+    {
+      "from": "KB-host-13.1-1",
+      "to": "shared:11",
+      "type": "produces",
+      "note": "crosses to shared",
+      "crossLayer": true
+    }
+  ]
+}

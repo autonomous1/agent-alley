@@ -84,6 +84,49 @@ test("a declared config is the shape consumers read", () => {
   assert.ok(!config.kbFile.test("host-flow.md"));
 });
 
+test("the model config has package defaults", () => {
+  const config = loadConfig(repo(), {});
+  assert.equal(config.model.dataDir, "agents/model");
+  assert.equal(config.model.matrix, "agents/KB-TRACE.md");
+  assert.equal(config.model.graph, "agents/KB-GRAPH.json");
+  assert.equal(config.model.baseline, "agents/model/coverage-baseline.json");
+  assert.deepEqual(config.model.views, []);
+  assert.deepEqual(config.model.roots, {});
+  assert.equal(config.modelFiles.host, "agents/host-model.md");
+});
+
+test("a declared model config is the shape consumers read", () => {
+  const config = loadConfig(
+    repo({
+      config: {
+        layers: ["web"],
+        model: {
+          dataDir: "model",
+          matrix: "model/trace.md",
+          graph: "model/graph.json",
+          baseline: "model/baseline.json",
+          views: ["agents/context.md"],
+          roots: { web: "app" },
+          files: { web: "agents/web-kb.md" },
+        },
+      },
+    }),
+    {},
+  );
+  assert.equal(config.model.dataDir, "model");
+  assert.deepEqual(config.model.views, ["agents/context.md"]);
+  assert.deepEqual(config.model.roots, { web: "app" });
+  assert.equal(config.modelFiles.web, "agents/web-kb.md");
+});
+
+test("a bad model config key or root is an error", () => {
+  const key = repo({ config: { model: { data: "x" } } });
+  assert.throws(() => loadConfig(key, {}), /unknown key "model\.data"/);
+  const root = repo({ config: { layers: ["web"], model: { roots: { host: "src" } } } });
+  assert.throws(() => loadConfig(root, {}), /model\.roots\.host is not one of the layers/);
+  for (const dir of [key, root]) rmSync(dir, { recursive: true, force: true });
+});
+
 test("a typo is an error, not a silent fallback", () => {
   const root = repo({ config: { layer: ["web"] } });
   assert.throws(() => loadConfig(root, {}), /unknown key "layer"/);

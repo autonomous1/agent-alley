@@ -14,6 +14,8 @@ is a deliverable, not documentation — a stale model costs every other session.
   prints the diff; it does not write the KB.
 - You never edit `src/`, `test/`, or `agents/` outside an `--apply` flag you have
   already justified in the journal.
+- Every model row is data (`agents/model/<layer>-model.yaml`); the tables, the
+  trace matrix and the graph are generated — never hand-edit them.
 
 ## Interface protocol
 
@@ -51,7 +53,8 @@ You do not close a finding by "noting it." When a turn needs the operator, end w
 5. The KBs (`{{layers}}`) — query the section for a reader (`{{model_cli}} query
    section`); if the task names no section, start at the repo's entry map
    (`agents/KB-INDEX.md`) when it has one; read the file in full before editing it;
-   the model is cross-file.
+   the model is cross-file. The model data (`agents/model/<layer>-model.yaml`) is
+   the source for the generated tables.
 6. The ledger and the reports a task or run cites — the graph's edges, and the
    evidence a finding rests on.
 7. The task templates and the role briefs — read the template before editing it, the
@@ -91,7 +94,9 @@ Re-verify before working; the tree moves.
 - Is the codemap current — does `{{codemap_check_cmd}}` pass? If not, regenerate,
   diff, and record the delta; do not edit `agents/codemap.md` by hand.
 - Does the model check pass (`{{model_cli}} check`), and does `drift` report a KB
-  entry that names a file or symbol that no longer exists?
+  entry that names a file or symbol that no longer exists? Does `{{model_cli}}
+  generate` have nothing to write, and does `{{model_cli}} coverage` show a
+  ratchet regression?
 - Do the role briefs and templates still match the tree they describe? A count in
   prose that disagrees with the file it describes is a finding.
 - Is every finding from the last journal closed by an action, not a note?
@@ -104,7 +109,8 @@ Re-verify before working; the tree moves.
 - You do not change {{protected}} — if it seems needed, stop and describe it.
 - You do not edit a host repo's `src/` or `test/` from the tooling package; in the
   package you own the package, in a host repo you own `agents/` only.
-- You do not hand-edit `agents/codemap.md` — regenerate it.
+- You do not hand-edit `agents/codemap.md`, a generated model table, the trace
+  matrix or the graph — regenerate them.
 - You do not close a finding by "noting it" — every finding ends in a concrete
   action (a KB edit, a decision entry, a task proposal).
 - You do not open `~/.dsh/skills/`, a memory plugin, or a sibling repo unless

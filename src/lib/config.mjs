@@ -18,9 +18,10 @@ export const CONFIG_FILE = "modev.config.json";
 // the `§` owner scanner, so it may not carry regex syntax or a path separator.
 const LAYER = /^[a-z][a-z0-9]*$/;
 const SECTION = /^\d+(?:\.\d+)?$/;
-const TOP_KEYS = new Set(["layers", "readWindowLines", "kbMaxRatio", "codemap", "entities", "scopes", "cache"]);
+const TOP_KEYS = new Set(["layers", "readWindowLines", "kbMaxRatio", "codemap", "entities", "scopes", "cache", "model"]);
 const CODEMAP_KEYS = new Set(["roots", "out"]);
 const ENTITY_KEYS = new Set(["layer", "section"]);
+const MODEL_KEYS = new Set(["dataDir", "matrix", "graph", "index", "baseline", "views", "roots", "files"]);
 
 export const DEFAULTS = Object.freeze({
   layers: Object.freeze(["host", "client", "shared", "bot"]),
@@ -30,6 +31,16 @@ export const DEFAULTS = Object.freeze({
   entities: Object.freeze({ layer: "shared", section: "13.6" }),
   scopes: "test/scopes.json",
   cache: ".modev",
+  model: Object.freeze({
+    dataDir: "agents/model",
+    matrix: "agents/KB-TRACE.md",
+    graph: "agents/KB-GRAPH.json",
+    index: "agents/KB-INDEX.md",
+    baseline: "agents/model/coverage-baseline.json",
+    views: Object.freeze([]),
+    roots: Object.freeze({}),
+    files: Object.freeze({}),
+  }),
 });
 
 function fail(where, message) {
@@ -48,6 +59,7 @@ function compile(raw) {
     kbFile: new RegExp(`^(${alt})-(?:kb|flow|model)\\.md$`),
     owner: new RegExp(`(${alt})(?:-kb)?\\b`, "g"),
     sectionTarget: new RegExp(`^(${alt})-(kb|flow|model)(?:\\.md)?$`),
+    modelFiles: Object.fromEntries(raw.layers.map((layer) => [layer, raw.model.files[layer] ?? `agents/${layer}-model.md`])),
     maxLines: Math.floor(raw.readWindowLines * raw.kbMaxRatio),
   };
 }
@@ -99,6 +111,28 @@ function validate(where, raw, merged) {
   }
   if (typeof merged.scopes !== "string" || merged.scopes === "") fail(where, "scopes must be a path");
   if (typeof merged.cache !== "string" || merged.cache === "") fail(where, "cache must be a path");
+  const model = merged.model;
+  for (const key of ["dataDir", "matrix", "graph", "index", "baseline"]) {
+    if (typeof model[key] !== "string" || model[key] === "") fail(where, `model.${key} must be a path`);
+  }
+  if (!Array.isArray(model.views) || model.views.some((view) => typeof view !== "string" || view === "")) {
+    fail(where, "model.views must be an array of paths");
+  }
+  if (typeof model.roots !== "object" || model.roots === null || Array.isArray(model.roots)) fail(where, "model.roots must be an object");
+  for (const [layer, rootPath] of Object.entries(model.roots)) {
+    if (!seen.has(layer)) fail(where, `model.roots.${layer} is not one of the layers`);
+    if (typeof rootPath !== "string" || rootPath === "") fail(where, `model.roots.${layer} must be a path`);
+  }
+  if (typeof model.files !== "object" || model.files === null || Array.isArray(model.files)) fail(where, "model.files must be an object");
+  for (const [layer, file] of Object.entries(model.files)) {
+    if (!seen.has(layer)) fail(where, `model.files.${layer} is not one of the layers`);
+    if (typeof file !== "string" || file === "") fail(where, `model.files.${layer} must be a path`);
+  }
+  if (raw !== undefined) {
+    for (const key of Object.keys(objectOrFail(where, "model", raw.model))) {
+      if (!MODEL_KEYS.has(key)) fail(where, `unknown key "model.${key}" (known: ${[...MODEL_KEYS].join(", ")})`);
+    }
+  }
 
   // Unknown keys are a typo that would otherwise be a silently ignored gate.
   if (raw !== undefined) {
@@ -151,6 +185,7 @@ export function loadConfig(root = process.cwd(), env = process.env) {
     entities: entityConfig(where, source.entities, layers),
     scopes: source.scopes ?? DEFAULTS.scopes,
     cache: source.cache ?? DEFAULTS.cache,
+    model: { ...DEFAULTS.model, ...objectOrFail(where, "model", source.model) },
   };
   validate(where, raw, merged);
   return Object.freeze({ ...compile(merged), file: present ? file : null });

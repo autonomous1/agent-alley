@@ -1,7 +1,7 @@
 {
   "name": "agent-alley",
   "version": "0.1.5",
-  "description": "A codebase model — generated codemap plus layered knowledge bases — with a query CLI and lints, for multi-role coding agents.",
+  "description": "A codebase model \u2014 generated codemap plus layered knowledge bases \u2014 with a query CLI and lints, for multi-role coding agents.",
   "keywords": [
     "coding-agents",
     "agent-pipeline",
@@ -40,7 +40,9 @@
     "self-check": "node src/self-check.mjs",
     "test": "node --test test/*.test.mjs",
     "verify": "npm run check && npm run self-check && npm run test",
-    "codemap": "node src/codemap.ts"
+    "codemap": "node src/codemap.ts",
+    "generate": "node src/cli.mjs generate --write",
+    "coverage": "node src/cli.mjs coverage --write"
   },
   "bin": {
     "modev": "./src/cli.mjs"

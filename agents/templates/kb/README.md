@@ -14,6 +14,15 @@ A repo small enough for one file per layer uses `<layer>-kb.md` as the content
 file instead (sections §1–§15 in one document); the index template is for a layer
 that has been split.
 
+## Model data (optional)
+
+A repo can keep the reference rows as data in `agents/model/<layer>-model.yaml`
+and let `{{model_cli}} generate --write` render the marked blocks of
+`<layer>-model.md`, the trace matrix and the typed graph. The schema is the
+package's; the YAML is repo content. Adopt it one layer at a time: the hand-written
+tables below are the starting point. `{{model_cli}} check` fails a stale table,
+matrix or graph, and `{{model_cli}} coverage` prints the ratchet health line.
+
 ## The rules these files encode
 
 **The split is the fix, not "read more."** A KB that passes ~78% of the read

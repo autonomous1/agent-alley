@@ -1,0 +1,12 @@
+{
+  "layers": ["host", "shared"],
+  "model": {
+    "dataDir": "agents/model",
+    "matrix": "agents/KB-TRACE.md",
+    "graph": "agents/KB-GRAPH.json",
+    "index": "agents/KB-INDEX.md",
+    "baseline": "agents/model/coverage-baseline.json",
+    "views": [],
+    "roots": { "host": "src/host", "shared": "src/shared" }
+  }
+}
