@@ -1,6 +1,6 @@
 {
   "name": "agent-alley",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "A codebase model \u2014 generated codemap plus layered knowledge bases \u2014 with a query CLI and lints, for multi-role coding agents.",
   "keywords": [
     "coding-agents",
